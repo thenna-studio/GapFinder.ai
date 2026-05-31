@@ -2,7 +2,7 @@
 
 > **Automatically ingests high-intent Hacker News posts, clusters user frustrations with Gemini AI, and synthesizes them into actionable startup opportunities — fully autonomous.**
 
-![GapFinder.ai Demo Walkthrough](./public/app_working_demo.webp)
+<video src="./public/app_working_demo.mp4" controls width="100%"></video>
 
 ---
 
@@ -131,6 +131,8 @@ Open [http://localhost:3000](http://localhost:3000)
 ## ⚙️ n8n Workflow Setup
 
 You can import the entire pre-configured ingestion pipeline in one click by importing the [n8n_workflow.json](./n8n_workflow.json) file directly into your n8n instance. 
+
+![n8n Ingestion Workflow](./public/n8n_workflow_screenshot.png)
 
 Alternatively, here are the step-by-step parameters to set it up manually:
 
