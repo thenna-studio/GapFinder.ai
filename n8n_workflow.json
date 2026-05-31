@@ -1,0 +1,112 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -256,
+        -224
+      ],
+      "id": "b75d1813-c716-4a09-b839-297160b9e802",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://hn.algolia.com/api/v1/search?query=startup+saas+problem+need&tags=story&hitsPerPage=30",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -32,
+        -224
+      ],
+      "id": "05b0f9d7-b5b4-408b-b08c-7f861f64ed1f",
+      "name": "HTTP GET"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:3000/api/webhooks/ingest",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        -224
+      ],
+      "id": "179a1368-4991-4522-a4de-d945933451a8",
+      "name": "HTTP POST"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst data = items[0]?.json;\n\nif (!data || !data.hits) return [{ json: { feedbacks: [] } }];\n\nconst feedbacks = data.hits\n  .filter(hit => hit.story_text && hit.story_text.trim().length > 50)\n  .map(hit => ({\n    content: `${hit.title}\\n\\n${hit.story_text.replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim()}`,\n    source: 'hackernews',\n    author: hit.author || 'hn_user',\n    url: hit.url || `https://news.ycombinator.com/item?id=${hit.objectID}`\n  }));\n\nreturn [{ json: { feedbacks } }];\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        192,
+        -224
+      ],
+      "id": "75a6d2ed-088a-4d08-895c-6e75b5101a76",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP GET",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP GET": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP POST": {
+      "main": [
+        []
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP POST",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "60567ca2fdf36d447153b4538512e3d2d12b1f0ed76a6f148f454f8524eac6f2"
+  }
+}

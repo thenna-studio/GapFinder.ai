@@ -1,6 +1,8 @@
 # 🛰️ GapFinder.ai — AI-Powered Startup Opportunity Discovery Engine
 
-> **Automatically scrapes Reddit, clusters user frustrations with Gemini AI, and synthesizes them into actionable startup opportunities — fully autonomous.**
+> **Automatically ingests high-intent Hacker News posts, clusters user frustrations with Gemini AI, and synthesizes them into actionable startup opportunities — fully autonomous.**
+
+![GapFinder.ai Demo Walkthrough](./public/app_working_demo.webp)
 
 ---
 
@@ -128,7 +130,11 @@ Open [http://localhost:3000](http://localhost:3000)
 
 ## ⚙️ n8n Workflow Setup
 
-Import the workflow JSON below into your n8n instance. The workflow:
+You can import the entire pre-configured ingestion pipeline in one click by importing the [n8n_workflow.json](./n8n_workflow.json) file directly into your n8n instance. 
+
+Alternatively, here are the step-by-step parameters to set it up manually:
+
+The workflow:
 1. Triggers **every hour** via Schedule Trigger
 2. Fetches posts from **Hacker News Algolia API** matching startup queries
 3. Formats and POSTs them to your Next.js webhook
