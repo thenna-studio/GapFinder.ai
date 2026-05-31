@@ -1,0 +1,54 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Feedback {
+  id        String   @id @default(uuid())
+  content   String
+  source    String   // e.g., "producthunt", "reddit"
+  url       String?  @unique
+  author    String?
+  createdAt DateTime @default(now())
+  
+  gapId     String?
+  gap       Gap?     @relation(fields: [gapId], references: [id], onDelete: SetNull)
+}
+
+model Gap {
+  id          String   @id @default(uuid())
+  title       String   @unique
+  description String
+  category    String
+  demandLevel String   // "High", "Medium", "Low"
+  createdAt   DateTime @default(now())
+  
+  feedbacks     Feedback[]
+  opportunities Opportunity[]
+}
+
+model Opportunity {
+  id             String   @id @default(uuid())
+  title          String
+  tagline        String
+  description    String
+  targetAudience String
+  monetization   String
+  mvpFeatures    String   // Store as a newline/markdown list
+  marketScore    Int      // 1 to 100
+  competition    Int      // 1 to 100
+  demand         Int      // 1 to 100
+  uniqueness     Int      // 1 to 100
+  profitability  Int      // 1 to 100
+  pricing        String
+  launchStrategy String
+  createdAt      DateTime @default(now())
+  
+  gapId          String
+  gap            Gap      @relation(fields: [gapId], references: [id], onDelete: Cascade)
+
+  @@unique([title, gapId])
+}
